@@ -1,4 +1,4 @@
-# StudyBuddy - Week 1: CLI AI Study Assistant
+# StudyBuddy - Week 2: Conversational CLI AI Study Assistant
 
 A command-line study assistant built in Python using the Google Gemini API.
 
@@ -25,5 +25,18 @@ A command-line study assistant built in Python using the Google Gemini API.
    python main.py
    ```
 
-Enter a subject when prompted, then ask questions in the terminal. Type `quit`
-to exit.
+Enter a subject when prompted, then ask questions in the terminal.
+
+## StudyBuddy Commands
+
+- `/explain <topic>` - Structured beginner-friendly explanation
+- `/quiz <topic> [count]` - Practice quiz, defaulting to 3 questions
+- `/summarize <topic>` - Five-bullet revision cheat sheet
+- `/history` - View the conversation history and system prompt count
+- `/save [filename]` - Save history to JSON
+- `/load [filename]` - Load history from JSON
+- `/help` - Show available commands
+- `quit` - Exit StudyBuddy
+
+StudyBuddy keeps the most recent 10 chat messages and pins the system prompt,
+allowing follow-up questions to use conversation context.
