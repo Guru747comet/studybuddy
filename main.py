@@ -85,16 +85,13 @@ def show_history(convo: Conversation) -> None:
 
 
 def main() -> None:
-    subject = input("Enter the subject you want to study (e.g., Python, DBMS): ").strip()
-    if not subject:
-        subject = "general studies"
-
     convo = Conversation(
-        system_prompt=build_system_prompt(subject),
+        system_prompt=build_system_prompt(),
         max_messages=10,
     )
 
-    print(f"\n--- StudyBuddy ({subject}) | Week 2 ---")
+    print("\n👋 Hey there! Welcome to StudyBuddy!")
+    print("I'm your friendly AI assistant — ask me anything, from college topics and coding to everyday questions! 🚀")
     print_help()
 
     while True:
