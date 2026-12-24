@@ -1,6 +1,14 @@
-# StudyBuddy - Week 2: Conversational CLI AI Study Assistant
+# 📚 StudyBuddy — AI Study Assistant & Chatbot
 
-A command-line study assistant built in Python using the Google Gemini API.
+A friendly, ChatGPT-style CLI AI assistant built with Python & Google Gemini 🤖✨
+
+## Week 2 Highlights
+
+- 💬 **Conversation Memory**: Tracks `{role, content}` history so follow-ups stay in context
+- 🧩 **Prompt Templates**: Reusable `/explain`, `/quiz`, and `/summarize` modes
+- 🛡️ **Safe Context Trimming**: Keeps the last 10 chat messages while pinning the system prompt at index `0`
+- 💾 **Save & Load**: Export and resume chats in JSON via `/save` and `/load`
+- 🌐 **Live Web Search**: `/web` via `ddgs`
 
 ## Setup
 
