@@ -8,7 +8,7 @@ A command-line study assistant built in Python using the Google Gemini API.
 2. Install the dependencies:
 
    ```powershell
-   python -m pip install google-genai python-dotenv
+   python -m pip install google-genai python-dotenv ddgs
    ```
 
 3. Get a Gemini API key from Google AI Studio.
@@ -25,13 +25,15 @@ A command-line study assistant built in Python using the Google Gemini API.
    python main.py
    ```
 
-Enter a subject when prompted, then ask questions in the terminal.
+Start chatting immediately; StudyBuddy can answer general questions and will
+search the web automatically for questions likely to need current facts.
 
 ## StudyBuddy Commands
 
 - `/explain <topic>` - Structured beginner-friendly explanation
 - `/quiz <topic> [count]` - Practice quiz, defaulting to 3 questions
 - `/summarize <topic>` - Five-bullet revision cheat sheet
+- `/web <question>` - Search the web and answer a question with source links
 - `/history` - View the conversation history and system prompt count
 - `/save [filename]` - Save history to JSON
 - `/load [filename]` - Load history from JSON

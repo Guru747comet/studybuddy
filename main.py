@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from urllib.parse import urljoin
 
 from dotenv import load_dotenv
 from google import genai
@@ -8,6 +9,7 @@ from google.genai import errors, types
 
 from conversation import Conversation
 from prompts import build_system_prompt, explain_concept, quiz_me, summarize_topic
+from web_search import format_search_context, search_web, should_search_web
 
 load_dotenv()
 api_key = os.getenv("API_KEY")
@@ -62,6 +64,7 @@ def print_help() -> None:
     print("  /explain <topic>         Structured beginner explanation")
     print("  /quiz <topic> [count]    Practice quiz (default: 3 questions)")
     print("  /summarize <topic>       5-bullet revision cheat sheet")
+    print("  /web <question>          Search the web and answer a question")
     print("  /history                 Check stored messages & system prompt count")
     print("  /save [filename]         Save chat history to JSON")
     print("  /load [filename]         Resume chat history from JSON")
@@ -98,6 +101,7 @@ def main() -> None:
         user_input = input("You: ").strip()
         if not user_input:
             continue
+        is_web_command = user_input == "/web" or user_input.startswith("/web ")
 
         if user_input.lower() in ("quit", "/quit", "exit"):
             print("StudyBuddy: Happy studying! Goodbye.")
@@ -129,7 +133,14 @@ def main() -> None:
                 print(f"[Could not load file: {error}]\n")
             continue
 
-        if user_input == "/explain" or user_input.startswith("/explain "):
+        if is_web_command:
+            search_query = user_input[len("/web"):].strip()
+            if not search_query:
+                print("Usage: /web <question>\n")
+                continue
+            prompt = search_query
+
+        elif user_input == "/explain" or user_input.startswith("/explain "):
             topic = user_input[len("/explain"):].strip()
             if not topic:
                 print("Usage: /explain <topic>\n")
@@ -159,11 +170,37 @@ def main() -> None:
             prompt = user_input
 
         convo.add_message("user", prompt)
+        search_query = prompt if is_web_command else (
+            user_input if should_search_web(user_input) else None
+        )
+        search_results = search_web(search_query) if search_query else []
+        messages = [message.copy() for message in convo.get_messages()]
+        if search_query and search_results:
+            messages[-1]["content"] += (
+                "\n\n" + format_search_context(search_query, search_results)
+            )
+
         print("StudyBuddy: Thinking...")
         try:
-            reply = ask_llm(convo.get_messages())
+            reply = ask_llm(messages)
             convo.add_message("assistant", reply)
             print(f"\nStudyBuddy:\n{reply}\n")
+            sources = [
+                (
+                    result.get("title") or "Source",
+                    urljoin(
+                        "https://duckduckgo.com",
+                        result.get("href") or result.get("url") or "",
+                    ),
+                )
+                for result in search_results
+                if result.get("href") or result.get("url")
+            ][:3]
+            if sources:
+                print("Sources:")
+                for title, url in sources:
+                    print(f"- {title}: {url}")
+                print()
         except (RuntimeError, ValueError) as error:
             convo.pop_last()
             print(f"\n[StudyBuddy error]: {error}\n")
